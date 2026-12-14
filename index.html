@@ -286,6 +286,10 @@ main{position:relative;z-index:2;padding:var(--MT) 0 var(--BP);opacity:0;pointer
  .under p{margin:0}
  .dday{font:600 10px/1.5 var(--fb);letter-spacing:.3em;text-transform:uppercase;color:var(--gold-d)}
  .ddate{font:600 26px/1.15 var(--fd);color:var(--wine)}
+ /* every number on the card uses the countdown's upright Cormorant figures */
+ .n{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-style:normal;font-variant-numeric:lining-nums;-webkit-font-feature-settings:'lnum' 1;font-feature-settings:'lnum' 1;letter-spacing:.02em}
+ .dtime .n{font-size:1.5em;font-weight:600;line-height:1;letter-spacing:.03em}
+ .cal span,.cal i{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
  .dtime{margin-top:3px!important;font:500 10.5px/1.5 var(--fb);letter-spacing:.12em;color:var(--ink2)}
  .dtime.d2{margin-top:0!important}
  :root[lang=ur] .dday{font:400 12px/1.9 var(--fu)}
@@ -648,6 +652,9 @@ let lastY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(Math.abs
 const UD='۰۱۲۳۴۵۶۷۸۹',dg=v=>lang==='ur'?String(v).replace(/\d/g,d=>UD[d]):String(v),pad=n=>String(n).padStart(2,'0');
 function buildCal(){const t=T[lang];let h=t.wd.map(d=>`<span class="wd">${d}</span>`).join('')+'<span></span>';
  for(let d=1;d<=31;d++)h+=d===25?`<span class="d25${revealed?' hit':''}"><i>${revealed?dg(25):'✦'}</i></span>`:`<span>${dg(d)}</span>`;$('#cal').innerHTML=h}
+/* wraps each run of digits (6:30, 2026) so it shows in the number font; Urdu digits stay in Nastaliq */
+function numify(root){if(lang==='ur')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];let n;while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('.n,b,.cal,script,style'))continue;if(/[0-9]/.test(n.nodeValue))list.push(n)}
+ list.forEach(t=>{const f=document.createDocumentFragment();t.nodeValue.split(/([0-9]+(?::[0-9]+)?)/).forEach((x,i)=>{if(!x)return;if(i%2){const sp=document.createElement('span');sp.className='n';sp.textContent=x;f.appendChild(sp)}else f.appendChild(document.createTextNode(x))});t.parentNode.replaceChild(f,t)})}
 const scr=$('#scr'),foil=$('#foil'),fctx=foil.getContext('2d',{willReadFrequently:true});let scratched=false,fw=0,fh=0,down=false,lp=null,moves=0;
 function initFoil(){if(revealed)return;const w=scr.offsetWidth,h=scr.offsetHeight;if(!w||(w===fw&&h===fh))return;fw=w;fh=h;
  const d=Math.min(2,devicePixelRatio||1);foil.width=Math.round(w*d);foil.height=Math.round(h*d);
@@ -724,7 +731,7 @@ function applyLang(l){lang=l;html.lang=l;html.dir=l==='ur'?'rtl':'ltr';const t=T
  $$('[data-t]').forEach(e=>{const v=t[e.dataset.t];if(typeof v==='string')e.textContent=v});
  $$('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===l)));
  scr.setAttribute('aria-label',t.reveal);seal.setAttribute('aria-label',t.openLbl);
- setMus();buildCal();tickCD();fitAll();
+ setMus();buildCal();numify($('main'));tickCD();fitAll();
  if(document.fonts)document.fonts.load(l==='ur'?'400 16px "Noto Nastaliq Urdu"':'500 16px "Cormorant Garamond"',l==='ur'?'اردو':'Aa').then(fitAll).catch(()=>{})}
 $$('.seg button').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.l)));
 
