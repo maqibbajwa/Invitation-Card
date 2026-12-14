@@ -131,7 +131,11 @@ button{font:inherit;color:inherit}
 .flap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,226,206,.08),rgba(0,0,0,.06))}
 .flap.in{z-index:0;background:var(--dots)}
 .flap.in::after{display:none}
-.seal{position:absolute;z-index:6;left:50%;top:56%;width:calc(var(--EW)*.3);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transform:translate(-50%,-50%);filter:drop-shadow(0 7px 9px rgba(0,0,0,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.seal{position:absolute;z-index:6;left:50%;top:56%;width:calc(var(--EW)*.3);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;transform:translate(-50%,-50%);-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;outline:none}
+/* the seal's shadow is a plain round shadow under the wax, so Safari doesn't draw a dark box around the button */
+.seal .ssh{position:absolute;inset:9%;border-radius:50%;box-shadow:0 7px 13px rgba(0,0,0,.42),0 2px 3px rgba(0,0,0,.3);pointer-events:none}
+.seal svg{position:relative}
+.seal:focus-visible{outline:1px solid rgba(240,214,150,.8);outline-offset:4px}
 .seal svg{display:block;width:100%;height:100%}
 .seal::before,.seal::after{content:"";position:absolute;inset:-7%;border-radius:50%;border:1px solid rgba(240,214,150,.85);box-shadow:0 0 12px rgba(240,214,150,.35);animation:ring 2.6s ease-out .8s infinite;pointer-events:none;opacity:0}
 .seal::after{animation-delay:2.1s}
@@ -163,7 +167,7 @@ button{font:inherit;color:inherit}
     <svg class="plines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100L50 58L100 100" fill="none" stroke="#e6c983" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M0 0L50 34L100 0" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
     <div class="fsh" id="fsh"><i></i></div>
     <svg class="sprig" id="sprig" viewBox="0 0 80 60" aria-hidden="true"><path d="M8 52C26 44 40 34 70 10" stroke="#94702f" stroke-width="1.6" fill="none"/><use href="#leaf" x="20" y="38" width="16" height="12" transform="rotate(-60 28 44)"/><use href="#leaf" x="40" y="30" width="16" height="12" transform="rotate(20 48 36)"/><use href="#leaf" x="54" y="12" width="14" height="10" transform="rotate(-70 61 17)"/><use href="#rose" x="22" y="22" width="26" height="26"/><use href="#rose" x="46" y="6" width="20" height="20"/><circle cx="70" cy="9" r="3" fill="#8f2c42"/></svg>
-    <button class="seal" id="seal" type="button" aria-label="Open the invitation"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#sealS"/><g class="smono" text-anchor="middle" dominant-baseline="central"><text x="59.4" y="59.4" fill="#7a5e38" fill-opacity=".55" data-t="seal">A&amp;U</text><text x="60.7" y="60.7" fill="#fffdf6" fill-opacity=".9" data-t="seal">A&amp;U</text><text x="60" y="60" fill="#d9c6a0" data-t="seal">A&amp;U</text></g></svg></button>
+    <button class="seal" id="seal" type="button" aria-label="Open the invitation"><i class="ssh"></i><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#sealS"/><g class="smono" text-anchor="middle" dominant-baseline="central"><text x="59.4" y="59.4" fill="#7a5e38" fill-opacity=".55" data-t="seal">A&amp;U</text><text x="60.7" y="60.7" fill="#fffdf6" fill-opacity=".9" data-t="seal">A&amp;U</text><text x="60" y="60" fill="#d9c6a0" data-t="seal">A&amp;U</text></g></svg></button>
    </div>
   </div>
  </div>
@@ -421,7 +425,7 @@ main{position:relative;z-index:2;padding:var(--MT) 0 var(--BP);opacity:0;pointer
     <div class="xbk"><div class="lin"></div><div class="flap tex in" style="transform:perspective(1000px) rotateX(178deg)"></div></div>
     <div class="xfr"><div class="pocket tex"></div><svg class="plines" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 100L50 58L100 100" fill="none" stroke="#e6c983" stroke-opacity=".55" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M0 0L50 34L100 0" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
      <svg class="sprig" viewBox="0 0 80 60"><path d="M8 52C26 44 40 34 70 10" stroke="#94702f" stroke-width="1.6" fill="none"/><use href="#leaf" x="20" y="38" width="16" height="12" transform="rotate(-60 28 44)"/><use href="#leaf" x="40" y="30" width="16" height="12" transform="rotate(20 48 36)"/><use href="#leaf" x="54" y="12" width="14" height="10" transform="rotate(-70 61 17)"/><use href="#rose" x="22" y="22" width="26" height="26"/><use href="#rose" x="46" y="6" width="20" height="20"/><circle cx="70" cy="9" r="3" fill="#8f2c42"/></svg>
-     <button class="seal xs" id="xseal" type="button" aria-label="Close the invitation"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#sealS"/><g class="smono" text-anchor="middle" dominant-baseline="central"><text x="59.4" y="59.4" fill="#7a5e38" fill-opacity=".55" data-t="seal">A&amp;U</text><text x="60.7" y="60.7" fill="#fffdf6" fill-opacity=".9" data-t="seal">A&amp;U</text><text x="60" y="60" fill="#d9c6a0" data-t="seal">A&amp;U</text></g></svg></button>
+     <button class="seal xs" id="xseal" type="button" aria-label="Close the invitation"><i class="ssh"></i><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#sealS"/><g class="smono" text-anchor="middle" dominant-baseline="central"><text x="59.4" y="59.4" fill="#7a5e38" fill-opacity=".55" data-t="seal">A&amp;U</text><text x="60.7" y="60.7" fill="#fffdf6" fill-opacity=".9" data-t="seal">A&amp;U</text><text x="60" y="60" fill="#d9c6a0" data-t="seal">A&amp;U</text></g></svg></button>
     </div>
    </div>
   </div>
