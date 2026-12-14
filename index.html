@@ -82,7 +82,8 @@ button{font:inherit;color:inherit}
 .mk i{font-size:.8em;color:var(--gold)}
 :root[lang=ur] .mk{font:600 18px/2 var(--fu)}
 .opened .mk{opacity:0}
-.tctl{display:flex;align-items:center;gap:8px}
+.tctl{display:flex;align-items:center;gap:8px;transition:transform .35s ease,opacity .35s ease}
+.tbhide .tctl{transform:translateY(-70px);opacity:0;pointer-events:none}
 .seg{display:flex;padding:3px;border-radius:999px;background:rgba(28,8,13,.82);box-shadow:inset 0 0 0 1px rgba(201,163,92,.5),0 4px 14px rgba(0,0,0,.25)}
 .seg button{min-width:52px;height:38px;padding:0 12px;border:0;border-radius:999px;background:none;color:rgba(236,217,166,.72);cursor:pointer;font:600 11.5px/1 'Montserrat',sans-serif;letter-spacing:.14em;transition:background .3s,color .3s}
 .seg button[data-l=ur]{font:600 15px/1 'Noto Nastaliq Urdu',serif;letter-spacing:0;padding-bottom:6px}
@@ -286,6 +287,7 @@ main{position:relative;z-index:2;padding:var(--MT) 0 var(--BP);opacity:0;pointer
  :root[lang=ur] .dtime{margin:0!important;font:400 11px/1.9 var(--fu)}
  #foil{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;transition:opacity 1s ease}
  .done #foil{opacity:0;pointer-events:none}
+ @supports not (aspect-ratio:1){.scr{height:128px}}
  .shine{position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.6) 50%,transparent 65%) 0 0/250% 100%;animation:shine 3s ease-in-out infinite;mix-blend-mode:soft-light;transition:opacity .5s}
  @keyframes shine{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
  .sprompt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .5s}
@@ -608,7 +610,7 @@ async function closeSeq(){if(state!=='open')return;if(!revealed){toDate();return
  await tw(320,k=>{seal.style.transform=`translate(-50%,-50%) scale(${(1-.08*Math.sin(k*Math.PI)).toFixed(4)})`},t=>t);
  const r=seal.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);
  hintTo('sealed');$('#ohint').classList.remove('hid');op.classList.remove('busy','endm');sealOn=false;
- endShown=false;html.classList.remove('opened','hidex');scrollTo(0,0);pg.style.visibility='';last.classList.remove('gone');sheets.forEach(s=>s._tf=null);upd();
+ endShown=false;html.classList.remove('opened','hidex','tbhide');scrollTo(0,0);pg.style.visibility='';last.classList.remove('gone');sheets.forEach(s=>s._tf=null);upd();
  await wait(2200);
  $('#ohint').style.opacity='0';await wait(400);
  hintTo('tapSeal');$('#ohint').style.opacity='';seal.setAttribute('aria-label',T[lang].openLbl);state='front';oq.hidden=false;seal.focus({preventScroll:true});
@@ -632,6 +634,8 @@ function upd(){tick=false;const vh=VH||innerHeight;
  if(scrollY>40)hint.classList.remove('on');
  if(sr)showSeal(sr.top<innerHeight*.88)}
 addEventListener('scroll',onScroll,{passive:true});
+/* the language and music buttons step aside while reading down, and return on any scroll up */
+let lastY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(Math.abs(d)<6)return;html.classList.toggle('tbhide',state==='open'&&d>0&&y>80);lastY=y},{passive:true});
 
 /* ---------- calendar, scratch, countdown ---------- */
 const UD='۰۱۲۳۴۵۶۷۸۹',dg=v=>lang==='ur'?String(v).replace(/\d/g,d=>UD[d]):String(v),pad=n=>String(n).padStart(2,'0');
@@ -685,19 +689,28 @@ function step(t){const dt=Math.min(3,(t-lt0)/16.67);lt0=t;px.setTransform(1,0,0,
 /* ---------- music ---------- */
 /* load the song in the background so it can always start at 0:47, whatever the host supports */
 let musicSrc=null;if(!/^data:/.test(MUSIC)){fetch(MUSIC).then(r=>r.ok?r.blob():null).then(b=>{if(b&&!audio)musicSrc=URL.createObjectURL(b)}).catch(()=>{})}else musicSrc=MUSIC;
-const mus=$('#mus');let audio=null,actx=null,gain=null,playing=false,was=false;
+const mus=$('#mus');let audio=null,playing=false,was=false,fadeId=0;
 function setMus(){mus.classList.toggle('on',playing);mus.setAttribute('aria-label',playing?T[lang].pause:T[lang].play)}
-function fade(v,sec,cb){if(actx){const t=actx.currentTime;gain.gain.cancelScheduledValues(t);gain.gain.setValueAtTime(Math.max(gain.gain.value,.0001),t);gain.gain.linearRampToValueAtTime(v,t+sec)}else{try{audio.volume=v}catch(e){}}if(cb)setTimeout(cb,sec*1000)}
-function startMusic(){if(audio)return;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
- audio=new Audio(musicSrc||(MUSIC+'#t='+START));audio.loop=false;audio.preload='auto';
- let fixes=0;const seekStart=()=>{try{if(fixes<6&&audio.currentTime<START-.5){fixes++;audio.currentTime=START}}catch(e){}};['loadedmetadata','canplay','playing'].forEach(ev=>audio.addEventListener(ev,seekStart));seekStart();
- audio.addEventListener('ended',()=>{try{audio.currentTime=START}catch(e){}audio.play().catch(()=>{})});audio.setAttribute('playsinline','');audio.addEventListener('error',()=>{mus.hidden=true},{once:true});
- try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();const src=actx.createMediaElementSource(audio);gain=actx.createGain();gain.gain.value=.0001;src.connect(gain);gain.connect(actx.destination)}catch(e){actx=null;audio.volume=VOL}
- const p=audio.play();(p&&p.then?p:Promise.resolve()).then(()=>{playing=true;fade(VOL,3);setMus()}).catch(()=>{playing=false;setMus()})}
+/* plain media element (no Web Audio): plays through the iPhone silent switch and behaves the same in Safari, Chrome, Samsung, Mi and in-app browsers.
+   iOS ignores volume changes, so there it simply plays at full volume. */
+function fade(v,sec,cb){cancelAnimationFrame(fadeId);let v0=0;try{v0=audio.volume}catch(e){}const t0=performance.now();
+ const st=now=>{const k=Math.min(1,(now-t0)/(sec*1000));try{audio.volume=Math.max(0,Math.min(1,v0+(v-v0)*k))}catch(e){}if(k<1)fadeId=raf(st);else if(cb)cb()};fadeId=raf(st)}
+function startMusic(){if(audio){if(!playing)resume();return}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ audio=new Audio();audio.preload='auto';audio.setAttribute('playsinline','');audio.setAttribute('webkit-playsinline','');audio.src=musicSrc||(MUSIC+'#t='+START);
+ let fixes=0;const seekStart=()=>{try{if(fixes<6&&audio.currentTime<START-.5){fixes++;audio.currentTime=START}}catch(e){}};['loadedmetadata','loadeddata','canplay','playing'].forEach(ev=>audio.addEventListener(ev,seekStart));
+ audio.addEventListener('ended',()=>{try{audio.currentTime=START}catch(e){}const q=audio.play();if(q&&q.catch)q.catch(()=>{})});
+ audio.addEventListener('error',()=>{if(!playing)mus.hidden=true},{once:true});
+ try{audio.volume=0}catch(e){}
+ seekStart();resume(3)}
+function resume(sec){const q=audio.play();const ok=()=>{playing=true;setMus();fade(VOL,sec||1.2)};
+ if(q&&q.then)q.then(ok).catch(()=>{playing=false;setMus()});else ok()}
 mus.addEventListener('click',()=>{if(!audio){startMusic();return}
- if(playing){playing=false;setMus();fade(.0001,.5,()=>{if(!playing)audio.pause()})}
- else{if(actx&&actx.state!=='running')actx.resume();audio.play().then(()=>{playing=true;setMus();fade(VOL,1.2)}).catch(()=>{})}});
-document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden){was=playing;if(playing){audio.pause();playing=false}}else if(was){if(actx)actx.resume();audio.play().then(()=>{playing=true;setMus()}).catch(()=>{})}setMus()});
+ if(playing){playing=false;setMus();fade(0,.5,()=>{if(!playing)audio.pause()})}else resume()});
+document.addEventListener('visibilitychange',()=>{if(!audio)return;if(document.hidden){was=playing;if(playing){audio.pause();playing=false;setMus()}}else if(was){was=false;resume(.8)}});
+/* keep the page still during the opening and closing animations (iOS ignores overflow:hidden for touch scrolling) */
+const stopScroll=e=>{if(html.classList.contains('lock')&&!(e.target.closest&&e.target.closest('.seg,.mus')))e.preventDefault()};
+document.addEventListener('touchmove',stopScroll,{passive:false});document.addEventListener('wheel',stopScroll,{passive:false});
 
 /* ---------- language ---------- */
 function applyLang(l){lang=l;html.lang=l;html.dir=l==='ur'?'rtl':'ltr';const t=T[l];
