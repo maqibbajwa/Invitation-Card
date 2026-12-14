@@ -194,8 +194,10 @@ main{position:relative;z-index:2;padding:var(--MT) 0 var(--BP);opacity:0;pointer
 :root[lang=ur] .lab{font:400 13px/2.1 var(--fu)}
 .scrip{margin:4px 0 0;font:italic 500 clamp(30px,calc(var(--SW)*.11),40px)/1.15 var(--fd);color:var(--wine)}
 :root[lang=ur] .scrip{font:700 clamp(21px,calc(var(--SW)*.075),27px)/2.1 var(--fu)}
-.obtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 22px;border:1px solid rgba(90,20,36,.55);outline:1px solid rgba(90,20,36,.25);outline-offset:3px;background:transparent;color:var(--wine);font:600 10.5px/1 var(--fb);letter-spacing:.22em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:background .3s}
-.obtn:hover{background:rgba(90,20,36,.05)}
+.obtn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 22px;border:1px solid rgba(90,20,36,.55);outline:1px solid rgba(90,20,36,.25);outline-offset:3px;background:transparent;color:var(--wine);font:600 10.5px/1 var(--fb);letter-spacing:.22em;text-transform:uppercase;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .3s,color .3s,border-color .3s}
+/* on hover or tap the buttons take the same wine fill as the highlighted 25th */
+.obtn:hover,.obtn:active,.obtn:focus-visible{background:radial-gradient(circle at 40% 35%,#9a3149,#5a1424);border-color:#5a1424;color:var(--gold-l)}
+@media (hover:none){.obtn:hover:not(:active){background:transparent;border-color:rgba(90,20,36,.55);color:var(--wine)}}
 :root[lang=ur] .obtn{font:400 13px/1 var(--fu);letter-spacing:0;padding-bottom:6px}
 .obtn svg{width:14px;height:14px;flex:none}
 .tlink{display:inline-block;margin-top:10px;padding:8px;border:0;background:none;color:var(--ink2);font:500 12px var(--fb);text-decoration:underline;text-decoration-color:rgba(118,86,90,.4);text-underline-offset:4px;cursor:pointer}
@@ -638,6 +640,7 @@ function upd(){tick=false;const vh=VH||innerHeight;
  if(scrollY>40)hint.classList.remove('on');
  if(sr)showSeal(sr.top<innerHeight*.88)}
 addEventListener('scroll',onScroll,{passive:true});
+document.addEventListener('touchstart',()=>{},{passive:true});/* lets Safari show the tap state on buttons */
 /* the language and music buttons step aside while reading down, and return on any scroll up */
 let lastY=0;addEventListener('scroll',()=>{const y=scrollY,d=y-lastY;if(Math.abs(d)<6)return;html.classList.toggle('tbhide',state==='open'&&d>0&&y>80);lastY=y},{passive:true});
 
